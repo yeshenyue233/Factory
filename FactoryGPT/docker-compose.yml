@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: factorygpt-postgres
+    environment:
+      POSTGRES_USER: factorygpt
+      POSTGRES_PASSWORD: factorygpt
+      POSTGRES_DB: factorygpt
+    ports:
+      - "5432:5432"
+    volumes:
+      - factorygpt_pgdata:/var/lib/postgresql/data
+
+  api:
+    build: .
+    container_name: factorygpt-api
+    depends_on:
+      - postgres
+    environment:
+      APP_NAME: FactoryGPT
+      ENV: docker
+      DATABASE_URL: sqlite:///./factorygpt.db
+      # 如要启用 PostgreSQL，请先在 requirements.txt 增加 psycopg[binary]，再改成：
+      # DATABASE_URL: postgresql+psycopg://factorygpt:factorygpt@postgres:5432/factorygpt
+      LLM_PROVIDER: mock
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+
+volumes:
+  factorygpt_pgdata:
